@@ -213,11 +213,12 @@
         }
 
         .progress-track {
+            position: relative;
             width: 100%;
-            height: 10px;
+            height: 12px;
             background-color: var(--track-bg);
             border-radius: 999px;
-            overflow: hidden;
+            overflow: visible;
         }
 
         .progress-fill {
@@ -225,6 +226,93 @@
             border-radius: 999px;
             background-color: var(--emerald);
             transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        /* Repère visuel de la norme 11,3 Go/j sur la jauge */
+        .norm-marker {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 3px;
+            background-color: var(--text-main);
+            border-radius: 2px;
+            z-index: 2;
+            box-shadow: 0 0 0 2px var(--bg-card);
+        }
+
+        .norm-caption {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .norm-diff-pill {
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* Section Équivalent quotidien estimé */
+        .equiv-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .equiv-title span {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .equiv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 400px) {
+            .equiv-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .equiv-item {
+            background-color: var(--bg-subcard);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .equiv-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .equiv-value {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .equiv-rate {
+            font-size: 11px;
+            color: var(--text-muted);
         }
 
         /* Curseurs */
@@ -356,7 +444,7 @@
         <section class="card result-card">
             <div id="statusBadge" class="badge comfort">
                 <span class="badge-dot"></span>
-                <span id="statusText">Rythme confortable</span>
+                <span id="statusText">C'est cool — au-dessus de la norme de 11,3 Go/j</span>
             </div>
 
             <p class="subtitle">Tu peux utiliser jusqu'à</p>
@@ -373,10 +461,47 @@
             <div class="progress-wrapper">
                 <div class="progress-labels">
                     <span id="netLeftLabel">Solde réel : 350,0 Go</span>
-                    <span id="percentLabel">100 % du forfait</span>
+                    <span id="percentLabel">Norme : 11,3 Go/j</span>
                 </div>
                 <div class="progress-track">
-                    <div id="progressBar" class="progress-fill" style="width: 100%;"></div>
+                    <div id="progressBar" class="progress-fill" style="width: 50%;"></div>
+                    <!-- Repère fixe à 11,3 Go/j sur une échelle de 0 à 22,6 Go/j (50%) -->
+                    <div class="norm-marker" style="left: 50%;" title="Norme : 11,3 Go/jour"></div>
+                </div>
+                <div class="norm-caption">
+                    <span>0 Go/j</span>
+                    <span id="normDiffBadge" class="norm-diff-pill" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">+0,37 Go/j vs norme</span>
+                    <span>22,6+ Go/j</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Équivalent quotidien estimé -->
+        <section class="card">
+            <div class="equiv-title">
+                <div>Équivalent quotidien estimé</div>
+                <span>Par jour restant</span>
+            </div>
+            <div class="equiv-grid">
+                <div class="equiv-item">
+                    <div class="equiv-top">▶️ YouTube HD 1080p</div>
+                    <div class="equiv-value" id="eqYoutube">7h 46min</div>
+                    <div class="equiv-rate">~1,5 Go / heure</div>
+                </div>
+                <div class="equiv-item">
+                    <div class="equiv-top">📱 TikTok / Reels</div>
+                    <div class="equiv-value" id="eqSocial">14h 35min</div>
+                    <div class="equiv-rate">~0,8 Go / heure</div>
+                </div>
+                <div class="equiv-item">
+                    <div class="equiv-top">🌐 Navigation Web</div>
+                    <div class="equiv-value" id="eqWeb">77h 46min</div>
+                    <div class="equiv-rate">~0,15 Go / heure</div>
+                </div>
+                <div class="equiv-item">
+                    <div class="equiv-top">🎧 Musique streaming</div>
+                    <div class="equiv-value" id="eqMusic">166h 40min</div>
+                    <div class="equiv-rate">~0,07 Go / heure</div>
                 </div>
             </div>
         </section>
@@ -479,6 +604,14 @@
             const progressBar = document.getElementById('progressBar');
             const statusBadge = document.getElementById('statusBadge');
             const statusText = document.getElementById('statusText');
+            const normDiffBadge = document.getElementById('normDiffBadge');
+
+            const eqYoutube = document.getElementById('eqYoutube');
+            const eqSocial = document.getElementById('eqSocial');
+            const eqWeb = document.getElementById('eqWeb');
+            const eqMusic = document.getElementById('eqMusic');
+
+            const DAILY_NORM = 11.3; // Référence 350 Go / 31 jours
 
             // Nombre de jours dans le mois civil actuel (ex: 31 en décembre)
             const now = new Date();
@@ -495,6 +628,18 @@
                     minimumFractionDigits: decimals,
                     maximumFractionDigits: decimals
                 });
+            }
+
+            // Formatage d'une durée en heures et minutes (ex: 7h 30min)
+            function formatDuration(hoursFloat) {
+                if (hoursFloat <= 0) return '0 min';
+                const totalMinutes = Math.round(hoursFloat * 60);
+                if (totalMinutes < 1) return '< 1 min';
+                const h = Math.floor(totalMinutes / 60);
+                const m = totalMinutes % 60;
+                if (h === 0) return `${m} min`;
+                if (m === 0) return `${h}h`;
+                return `${h}h ${m < 10 ? '0' + m : m}min`;
             }
 
             // Remplissage coloré des curseurs
@@ -558,26 +703,47 @@
                 const jourWord = daysLeft > 1 ? 'jours' : 'jour';
                 recapText.innerHTML = `Il te reste <strong>${fmt(netRemaining, 1)} Go</strong> pour <strong>${daysLeft} ${jourWord}</strong> (jusqu'au 4 inclus, remise à zéro le 5).`;
 
-                // Barre de progression sur les 350 Go
-                const pctLeft = Math.min(100, Math.max(0, (netRemaining / 350) * 100));
-                netLeftLabel.textContent = `Solde réel : ${fmt(netRemaining, 1)} Go`;
-                percentLabel.textContent = `${Math.round(pctLeft)} % du forfait`;
-                progressBar.style.width = `${pctLeft}%`;
+                // Jauge calée avec le repère 11,3 Go/j au centre (50 % = 11,3 Go/j, 100 % = 22,6 Go/j)
+                const gaugePct = Math.min(100, Math.max(0, (dailyGo / (DAILY_NORM * 2)) * 100));
+                const pctForfait = Math.min(100, Math.max(0, (netRemaining / 350) * 100));
+                netLeftLabel.textContent = `Solde : ${fmt(netRemaining, 1)} Go (${Math.round(pctForfait)} %)`;
+                percentLabel.textContent = `Norme : 11,3 Go/j`;
+                progressBar.style.width = `${gaugePct}%`;
 
-                // Couleur et statut selon le confort quotidien
-                if (netRemaining <= 0 || dailyGo < 1.5) {
-                    statusBadge.className = 'badge danger';
-                    statusText.textContent = netRemaining <= 0 ? 'Forfait épuisé' : 'Budget serré — Économise';
-                    progressBar.style.backgroundColor = '#ef4444';
-                } else if (dailyGo < 5) {
-                    statusBadge.className = 'badge warning';
-                    statusText.textContent = 'Rythme modéré conseillé';
-                    progressBar.style.backgroundColor = '#f59e0b';
-                } else {
+                // Calcul de l'écart par rapport à la norme de 11,3 Go/j
+                const diff = dailyGo - DAILY_NORM;
+                const absDiffFormatted = fmt(Math.abs(diff), 2);
+                const signPrefix = diff >= 0 ? '+' : '-';
+                normDiffBadge.textContent = `${signPrefix}${absDiffFormatted} Go/j vs norme`;
+
+                // Couleur et statut selon la norme de 11,3 Go/j
+                if (dailyGo >= DAILY_NORM) {
                     statusBadge.className = 'badge comfort';
-                    statusText.textContent = 'Rythme confortable';
+                    statusText.textContent = `C'est cool — au-dessus de la norme de 11,3 Go/j (${signPrefix}${absDiffFormatted} Go/j)`;
                     progressBar.style.backgroundColor = '#10b981';
+                    normDiffBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+                    normDiffBadge.style.color = '#10b981';
+                } else if (dailyGo >= 6) {
+                    statusBadge.className = 'badge warning';
+                    statusText.textContent = `Attention — sous la norme de 11,3 Go/j (-${absDiffFormatted} Go/j)`;
+                    progressBar.style.backgroundColor = '#f59e0b';
+                    normDiffBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+                    normDiffBadge.style.color = '#f59e0b';
+                } else {
+                    statusBadge.className = 'badge danger';
+                    statusText.textContent = netRemaining <= 0
+                        ? 'Forfait épuisé — 0 Go restant'
+                        : `Ça craint — économie de data requise (-${absDiffFormatted} Go/j)`;
+                    progressBar.style.backgroundColor = '#ef4444';
+                    normDiffBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+                    normDiffBadge.style.color = '#ef4444';
                 }
+
+                // Mise à jour de l'équivalent quotidien estimé
+                eqYoutube.textContent = formatDuration(dailyGo / 1.5);
+                eqSocial.textContent = formatDuration(dailyGo / 0.8);
+                eqWeb.textContent = formatDuration(dailyGo / 0.15);
+                eqMusic.textContent = formatDuration(dailyGo / 0.07);
 
                 // Peinture des pistes des 3 curseurs
                 paintTrack(remainingSlider, '#2563eb');
