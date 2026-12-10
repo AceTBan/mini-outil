@@ -3,815 +3,541 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DataPilot — Calculateur Go/jour</title>
-    <style>
-        :root {
-            --bg-body: #f1f5f9;
-            --bg-card: #ffffff;
-            --bg-subcard: #f8fafc;
-            --border-color: #e2e8f0;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --track-bg: #e2e8f0;
-            --blue: #2563eb;
-            --indigo: #4f46e5;
-            --purple: #9333ea;
-            --emerald: #10b981;
-            --amber: #f59e0b;
-            --rose: #ef4444;
-        }
-
-        html.dark {
-            --bg-body: #090d16;
-            --bg-card: #111827;
-            --bg-subcard: #1e293b;
-            --border-color: #1f2937;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --track-bg: #1e293b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 16px;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 540px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        /* En-tête */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 4px 2px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo-box {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--blue), var(--indigo));
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 16px;
-        }
-
-        .brand h1 {
-            font-size: 18px;
-            font-weight: 800;
-            line-height: 1.1;
-        }
-
-        .brand span {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        button {
-            cursor: pointer;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-card);
-            color: var(--text-main);
-            border-radius: 12px;
-            padding: 8px 12px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: transform 0.1s ease, background-color 0.2s ease;
-        }
-
-        button:active {
-            transform: scale(0.96);
-        }
-
-        /* Cartes */
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 22px;
-            padding: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-        }
-
-        /* Carte Résultat */
-        .result-card {
-            text-align: center;
-            padding: 26px 20px;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .badge-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .badge.comfort { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-        .badge.comfort .badge-dot { background: #10b981; }
-
-        .badge.warning { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
-        .badge.warning .badge-dot { background: #f59e0b; }
-
-        .badge.danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-        .badge.danger .badge-dot { background: #ef4444; }
-
-        .subtitle {
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        .main-number {
-            margin: 8px 0;
-            display: flex;
-            align-items: baseline;
-            justify-content: center;
-            gap: 8px;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .main-number strong {
-            font-size: 54px;
-            font-weight: 800;
-            letter-spacing: -1.5px;
-            line-height: 1;
-        }
-
-        .main-number span {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .recap-box {
-            margin-top: 14px;
-            padding: 12px;
-            border-radius: 14px;
-            background-color: var(--bg-subcard);
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--text-main);
-        }
-
-        .recap-box strong {
-            font-weight: 700;
-        }
-
-        /* Barre de progression */
-        .progress-wrapper {
-            margin-top: 16px;
-        }
-
-        .progress-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .progress-track {
-            position: relative;
-            width: 100%;
-            height: 12px;
-            background-color: var(--track-bg);
-            border-radius: 999px;
-            overflow: visible;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 999px;
-            background-color: var(--emerald);
-            transition: width 0.2s ease, background-color 0.2s ease;
-        }
-
-        /* Repère visuel de la norme 11,3 Go/j sur la jauge */
-        .norm-marker {
-            position: absolute;
-            top: -4px;
-            bottom: -4px;
-            width: 3px;
-            background-color: var(--text-main);
-            border-radius: 2px;
-            z-index: 2;
-            box-shadow: 0 0 0 2px var(--bg-card);
-        }
-
-        .norm-caption {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 8px;
-            font-size: 11.5px;
-            color: var(--text-muted);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .norm-diff-pill {
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 6px;
-        }
-
-        /* Section Équivalent quotidien estimé */
-        .equiv-title {
-            font-size: 14px;
-            font-weight: 800;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .equiv-title span {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .equiv-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        @media (max-width: 400px) {
-            .equiv-grid {
-                grid-template-columns: 1fr;
+    <title>DataPilot — Calculateur Data Mobile (350 Go / cycle au 5)</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            950: '#090d16',
+                        }
+                    }
+                }
             }
         }
+    </script>
 
-        .equiv-item {
-            background-color: var(--bg-subcard);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .equiv-top {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .equiv-value {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-main);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .equiv-rate {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        /* Curseurs */
-        .slider-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            gap: 8px;
-        }
-
-        .slider-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .step-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 7px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .pill-value {
-            padding: 5px 12px;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-
+    <style>
+        /* Personnalisation tactile des curseurs */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
-            height: 10px;
+            height: 8px;
             border-radius: 999px;
-            background: var(--track-bg);
             outline: none;
-            margin: 8px 0;
-            cursor: pointer;
+            transition: background 0.15s ease;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: #ffffff;
-            border: 4px solid var(--blue);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            border: 3px solid #3b82f6;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
             cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover,
+        input[type="range"]:active::-webkit-slider-thumb {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.25);
         }
 
         input[type="range"]::-moz-range-thumb {
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: #ffffff;
-            border: 4px solid var(--blue);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            border: 3px solid #3b82f6;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
             cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
 
-        #usedSlider::-webkit-slider-thumb { border-color: var(--indigo); }
-        #usedSlider::-moz-range-thumb { border-color: var(--indigo); }
-
-        #dateSlider::-webkit-slider-thumb { border-color: var(--purple); }
-        #dateSlider::-moz-range-thumb { border-color: var(--purple); }
-
-        .slider-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 8px;
-            font-size: 12px;
-            color: var(--text-muted);
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .quick-btns {
-            display: flex;
-            gap: 6px;
-        }
-
-        .quick-btns button {
-            padding: 5px 10px;
-            font-size: 12px;
-            border-radius: 8px;
-            background-color: var(--bg-subcard);
-        }
-
-        footer {
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-muted);
-            padding: 8px 0 20px;
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <!-- En-tête -->
-        <header>
-            <div class="brand">
-                <div class="logo-box">Go</div>
-                <div>
-                    <h1>DataPilot</h1>
-                    <span>Forfait 350 Go • Reset le 5</span>
-                </div>
-            </div>
-            <div class="header-actions">
-                <button type="button" id="resetBtn">Réinitialiser</button>
-                <button type="button" id="themeBtn" aria-label="Changer de thème">☀️ / 🌙</button>
-            </div>
-        </header>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 antialiased selection:bg-blue-500 selection:text-white">
 
-        <!-- Carte Résultat Principal -->
-        <section class="card result-card">
-            <div id="statusBadge" class="badge comfort">
-                <span class="badge-dot"></span>
-                <span id="statusText">C'est cool — au-dessus de la norme de 11,3 Go/j</span>
+    <!-- En-tête -->
+    <header class="w-full max-w-2xl mx-auto px-4 pt-6 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/>
+                </svg>
             </div>
-
-            <p class="subtitle">Tu peux utiliser jusqu'à</p>
-
-            <div class="main-number">
-                <strong id="dailyValue">11,67</strong>
-                <span id="dailyUnit">Go / jour</span>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight leading-none">DataPilot</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Forfait 350 Go • Remise à zéro le 5</p>
             </div>
+        </div>
 
-            <div id="recapText" class="recap-box">
-                Il te reste <strong>350,0 Go</strong> pour <strong>30 jours</strong> (jusqu'au 4 inclus, remise à zéro le 5).
-            </div>
+        <!-- Bouton Thème Clair / Sombre -->
+        <button id="themeToggle" aria-label="Changer le thème" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all shadow-sm">
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+        </button>
+    </header>
 
-            <div class="progress-wrapper">
-                <div class="progress-labels">
-                    <span id="netLeftLabel">Solde réel : 350,0 Go</span>
-                    <span id="percentLabel">Norme : 11,3 Go/j</span>
-                </div>
-                <div class="progress-track">
-                    <div id="progressBar" class="progress-fill" style="width: 50%;"></div>
-                    <!-- Repère fixe à 11,3 Go/j sur une échelle de 0 à 22,6 Go/j (50%) -->
-                    <div class="norm-marker" style="left: 50%;" title="Norme : 11,3 Go/jour"></div>
-                </div>
-                <div class="norm-caption">
-                    <span>0 Go/j</span>
-                    <span id="normDiffBadge" class="norm-diff-pill" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">+0,37 Go/j vs norme</span>
-                    <span>22,6+ Go/j</span>
-                </div>
-            </div>
-        </section>
+    <!-- Contenu Principal -->
+    <main class="w-full max-w-2xl mx-auto px-4 py-4 flex-grow space-y-5">
 
-        <!-- Équivalent quotidien estimé -->
-        <section class="card">
-            <div class="equiv-title">
-                <div>Équivalent quotidien estimé</div>
-                <span>Par jour restant</span>
-            </div>
-            <div class="equiv-grid">
-                <div class="equiv-item">
-                    <div class="equiv-top">▶️ YouTube HD 1080p</div>
-                    <div class="equiv-value" id="eqYoutube">7h 46min</div>
-                    <div class="equiv-rate">~1,5 Go / heure</div>
-                </div>
-                <div class="equiv-item">
-                    <div class="equiv-top">📱 TikTok / Reels</div>
-                    <div class="equiv-value" id="eqSocial">14h 35min</div>
-                    <div class="equiv-rate">~0,8 Go / heure</div>
-                </div>
-                <div class="equiv-item">
-                    <div class="equiv-top">🌐 Navigation Web</div>
-                    <div class="equiv-value" id="eqWeb">77h 46min</div>
-                    <div class="equiv-rate">~0,15 Go / heure</div>
-                </div>
-                <div class="equiv-item">
-                    <div class="equiv-top">🎧 Musique streaming</div>
-                    <div class="equiv-value" id="eqMusic">166h 40min</div>
-                    <div class="equiv-rate">~0,07 Go / heure</div>
-                </div>
-            </div>
-        </section>
+        <!-- CARTE RÉSULTAT PRINCIPAL -->
+        <section id="resultCard" class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xl shadow-slate-200/40 dark:shadow-none transition-all duration-300">
+            <div id="statusGlow" class="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none transition-colors duration-500"></div>
 
-        <!-- CURSEUR 1 : Go restant (350 Go max le 5 du mois) -->
-        <section class="card">
-            <div class="slider-header">
-                <div class="slider-title">
-                    <span class="step-num" style="background: rgba(37, 99, 235, 0.15); color: #3b82f6;">1</span>
-                    <span>Go restant</span>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <!-- Badge d'état dynamique basé sur la norme 11,3 Go/j -->
+                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 mb-3 transition-colors duration-300">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span id="statusText">C'est cool, tu es large</span>
+                </span>
+
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Budget disponible par jour</p>
+
+                <!-- Chiffre clé : Go / jour (ou Mo / jour sous 1 Go) -->
+                <div class="my-2 flex items-baseline justify-center gap-2">
+                    <span id="dailyAllowanceValue" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white transition-colors">
+                        11,29
+                    </span>
+                    <span id="dailyAllowanceUnit" class="text-xl sm:text-2xl font-bold text-slate-500 dark:text-slate-400">
+                        Go / jour
+                    </span>
                 </div>
-                <div class="pill-value" style="background: rgba(37, 99, 235, 0.15); color: #3b82f6;">
-                    <span id="remainingDisplay">350,0</span> Go
+
+                <!-- Écart exact par rapport à la norme de 11,3 Go/j -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+                    <span id="normDiffBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        +0,00 Go/j vs norme
+                    </span>
+                    <span id="dailySubtext" class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                        Norme : 11,3 Go/j • 350,0 Go nets
+                    </span>
+                </div>
+
+                <!-- Jauge visuelle avec repère central à 11,3 Go/j -->
+                <div class="w-full mt-6 space-y-2">
+                    <div class="flex justify-between items-center text-xs font-medium">
+                        <span class="text-slate-500 dark:text-slate-400">
+                            Solde net : <strong id="remainingTotalText" class="text-slate-800 dark:text-slate-200 tabular-nums">350,0 Go</strong>
+                        </span>
+                        <span id="daysLeftSummary" class="text-slate-500 dark:text-slate-400 font-semibold tabular-nums">
+                            31 jours restants
+                        </span>
+                    </div>
+
+                    <!-- Barre de progression + repère central 11,3 Go/j -->
+                    <div class="relative w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full p-0.5">
+                        <div class="w-full h-full rounded-full overflow-hidden">
+                            <div id="remainingBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300 ease-out" style="width: 50%;"></div>
+                        </div>
+                        <!-- Repère central exact (50% de la jauge = 11,3 Go/j) -->
+                        <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-slate-900 dark:bg-white z-10 pointer-events-none" title="Norme : 11,3 Go/j"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
+                        <span>0 Go/j</span>
+                        <span class="font-semibold text-slate-600 dark:text-slate-300">▲ Norme 11,3 Go/j</span>
+                        <span>22,6+ Go/j</span>
+                    </div>
                 </div>
             </div>
 
-            <input type="range" id="remainingSlider" min="0" max="350" step="0.5" value="350">
+            <!-- ÉQUIVALENT QUOTIDIEN ESTIMÉ (3 colonnes : YouTube 720p, Facebook / Reels, Twitch & Streaming) -->
+            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 text-center">
+                    Équivalent quotidien estimé
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+                    <!-- 1) YouTube 720p (~0.9 Go/h) -->
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850/90 border border-slate-100 dark:border-slate-800/60 flex sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-1">
+                        <div class="flex items-center sm:flex-col gap-2 sm:gap-1">
+                            <div class="text-rose-500 flex justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                            </div>
+                            <div class="text-left sm:text-center">
+                                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">YouTube 720p</div>
+                                <div class="text-[10px] text-slate-400 dark:text-slate-500">~0,9 Go/h</div>
+                            </div>
+                        </div>
+                        <div id="equivYoutube" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums">12h 33m</div>
+                    </div>
 
-            <div class="slider-footer">
-                <span>Max 350 Go le 5 du mois</span>
-                <div class="quick-btns">
-                    <button type="button" id="remMinus">- 5 Go</button>
-                    <button type="button" id="remPlus">+ 5 Go</button>
-                    <button type="button" id="remMax">350 Go</button>
-                </div>
-            </div>
-        </section>
+                    <!-- 2) Facebook / Reels (~0.7 Go/h) -->
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850/90 border border-slate-100 dark:border-slate-800/60 flex sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-1">
+                        <div class="flex items-center sm:flex-col gap-2 sm:gap-1">
+                            <div class="text-blue-500 flex justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/>
+                                </svg>
+                            </div>
+                            <div class="text-left sm:text-center">
+                                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">Facebook / Reels</div>
+                                <div class="text-[10px] text-slate-400 dark:text-slate-500">~0,7 Go/h</div>
+                            </div>
+                        </div>
+                        <div id="equivFacebook" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums">16h 08m</div>
+                    </div>
 
-        <!-- CURSEUR 2 : Go consommé du jour -->
-        <section class="card">
-            <div class="slider-header">
-                <div class="slider-title">
-                    <span class="step-num" style="background: rgba(79, 70, 229, 0.15); color: #6366f1;">2</span>
-                    <span>Go consommé du jour</span>
-                </div>
-                <div class="pill-value" style="background: rgba(79, 70, 229, 0.15); color: #6366f1;">
-                    -<span id="todayUsedDisplay">0,0</span> Go
-                </div>
-            </div>
-
-            <input type="range" id="usedSlider" min="0" max="50" step="0.1" value="0">
-
-            <div class="slider-footer">
-                <span>Déduit en direct du solde</span>
-                <div class="quick-btns">
-                    <button type="button" id="usedMinus">- 0,5 Go</button>
-                    <button type="button" id="usedPlus">+ 0,5 Go</button>
-                    <button type="button" id="usedZero">0 Go</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- CURSEUR 3 : Date du mois (le 5 = Jour 1) -->
-        <section class="card">
-            <div class="slider-header">
-                <div class="slider-title">
-                    <span class="step-num" style="background: rgba(147, 51, 234, 0.15); color: #a855f7;">3</span>
-                    <span>Date du mois</span>
-                </div>
-                <div class="pill-value" style="background: rgba(147, 51, 234, 0.15); color: #a855f7;">
-                    Le <span id="dateDisplay">7</span> (<span id="cycleDayBadge">J3</span>)
-                </div>
-            </div>
-
-            <input type="range" id="dateSlider" min="1" max="31" step="1" value="7">
-
-            <div class="slider-footer">
-                <span>Le 5 = Jour 1 (350 Go) • Le 4 = Dernier jour</span>
-                <div class="quick-btns">
-                    <button type="button" id="dateTodayBtn">Aujourd'hui</button>
-                    <button type="button" data-setdate="5">Le 5 (J1)</button>
-                    <button type="button" data-setdate="3">Le 3</button>
+                    <!-- 3) Twitch & Streaming (~1.8 Go/h) -->
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850/90 border border-slate-100 dark:border-slate-800/60 flex sm:flex-col items-center justify-between sm:justify-center gap-2 sm:gap-1">
+                        <div class="flex items-center sm:flex-col gap-2 sm:gap-1">
+                            <div class="text-purple-500 flex justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" x2="2.01" y1="20" y2="20"/>
+                                </svg>
+                            </div>
+                            <div class="text-left sm:text-center">
+                                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">Twitch & Streaming</div>
+                                <div class="text-[10px] text-slate-400 dark:text-slate-500">~1,8 Go/h</div>
+                            </div>
+                        </div>
+                        <div id="equivTwitch" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tabular-nums">6h 16m</div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <footer>
-            Calcul instantané hors-ligne • 1 Go = 1 024 Mo
-        </footer>
-    </div>
+        <!-- SECTION DES 3 CURSEURS -->
+        <section class="space-y-4">
+
+            <!-- CURSEUR 1 : Go restant (0 à 350 Go) -->
+            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <label for="remainingSlider" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold">1</span>
+                        Go restant sur le forfait
+                    </label>
+                    <div class="px-3 py-1 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-base tabular-nums">
+                        <span id="remainingDisplay">350,0</span> Go
+                    </div>
+                </div>
+
+                <input type="range" id="remainingSlider" min="0" max="350" step="0.5" value="350" class="my-2 cursor-pointer">
+
+                <!-- Boutons rapides -5 Go, +5 Go, 350 Go -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-1">
+                    <span class="text-xs text-slate-400 dark:text-slate-500">Ajustement rapide :</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="remMinus5" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">- 5 Go</button>
+                        <button type="button" id="remPlus5" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">+ 5 Go</button>
+                        <button type="button" id="remFull350" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-sm transition-colors">350 Go</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CURSEUR 2 : Go consommé du jour (0 à 50 Go, pas 0.1 Go) -->
+            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <label for="todayUsedSlider" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold">2</span>
+                        Go consommé du jour
+                    </label>
+                    <div class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold text-base tabular-nums">
+                        <span id="todayUsedDisplay">0,0</span> Go
+                    </div>
+                </div>
+
+                <input type="range" id="todayUsedSlider" min="0" max="50" step="0.1" value="0" class="my-2 cursor-pointer">
+
+                <div class="flex items-center justify-between mt-3 pt-1">
+                    <span class="text-xs text-slate-400 dark:text-slate-500">Déduit en direct du solde restant</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="todayMinus" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">- 0,5 Go</button>
+                        <button type="button" id="todayPlus" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">+ 0,5 Go</button>
+                        <button type="button" id="todayReset" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors">0 Go</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CURSEUR 3 : Date du mois (1 au 31, avec le 5 = Jour 1 et le 4 = dernier jour) -->
+            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <label for="dateSlider" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs font-bold">3</span>
+                        Date du mois
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <span id="cycleDayBadge" class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 tabular-nums">
+                            Jour 1
+                        </span>
+                        <div class="px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold text-base tabular-nums">
+                            Le <span id="dateDisplay">5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="range" id="dateSlider" min="1" max="31" step="1" value="5" class="my-2 cursor-pointer">
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-1">
+                    <span id="cycleInfoText" class="text-xs text-slate-400 dark:text-slate-500">Le 5 = J1 • Le 4 = dernier jour</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="setDay5Btn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-purple-500 hover:text-white text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Le 5 (J1)</button>
+                        <button type="button" id="setTodayBtn" class="px-2.5 py-1.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-300 hover:bg-purple-500 hover:text-white text-xs font-semibold transition-colors">Aujourd'hui</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="w-full max-w-2xl mx-auto px-4 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        Calcul autonome en local • Norme 11,3 Go/j (350 Go ÷ 31 j) • Estimations : YT 720p (~0,9 Go/h), FB/Reels (~0,7 Go/h), Twitch (~1,8 Go/h).
+    </footer>
 
     <script>
-        (function () {
-            // Références DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            const NORM_DAILY_GB = 11.3;
+            const TOTAL_CYCLE_DAYS = 31;
+
             const htmlEl = document.documentElement;
+            const themeToggle = document.getElementById('themeToggle');
+
+            // Sliders
             const remainingSlider = document.getElementById('remainingSlider');
-            const usedSlider = document.getElementById('usedSlider');
+            const todayUsedSlider = document.getElementById('todayUsedSlider');
             const dateSlider = document.getElementById('dateSlider');
 
+            // Affichages des sliders
             const remainingDisplay = document.getElementById('remainingDisplay');
             const todayUsedDisplay = document.getElementById('todayUsedDisplay');
             const dateDisplay = document.getElementById('dateDisplay');
             const cycleDayBadge = document.getElementById('cycleDayBadge');
+            const cycleInfoText = document.getElementById('cycleInfoText');
 
-            const dailyValue = document.getElementById('dailyValue');
-            const dailyUnit = document.getElementById('dailyUnit');
-            const recapText = document.getElementById('recapText');
-            const netLeftLabel = document.getElementById('netLeftLabel');
-            const percentLabel = document.getElementById('percentLabel');
-            const progressBar = document.getElementById('progressBar');
-            const statusBadge = document.getElementById('statusBadge');
-            const statusText = document.getElementById('statusText');
+            // Affichages résultats
+            const dailyAllowanceValue = document.getElementById('dailyAllowanceValue');
+            const dailyAllowanceUnit = document.getElementById('dailyAllowanceUnit');
             const normDiffBadge = document.getElementById('normDiffBadge');
+            const dailySubtext = document.getElementById('dailySubtext');
+            const remainingTotalText = document.getElementById('remainingTotalText');
+            const daysLeftSummary = document.getElementById('daysLeftSummary');
+            const remainingBar = document.getElementById('remainingBar');
 
-            const eqYoutube = document.getElementById('eqYoutube');
-            const eqSocial = document.getElementById('eqSocial');
-            const eqWeb = document.getElementById('eqWeb');
-            const eqMusic = document.getElementById('eqMusic');
+            // Statut visuel
+            const statusGlow = document.getElementById('statusGlow');
+            const statusBadge = document.getElementById('statusBadge');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
 
-            const DAILY_NORM = 11.3; // Référence 350 Go / 31 jours
+            // Équivalences quotidiennes (3 usages)
+            const equivYoutube = document.getElementById('equivYoutube');
+            const equivFacebook = document.getElementById('equivFacebook');
+            const equivTwitch = document.getElementById('equivTwitch');
 
-            // Nombre de jours dans le mois civil actuel (ex: 31 en décembre)
-            const now = new Date();
-            const currentDayOfMonth = now.getDate();
-            const daysInCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-
-            // Ajuster le max du curseur date au mois courant (30 ou 31, ou 28/29 en février)
-            dateSlider.max = daysInCurrentMonth;
-            dateSlider.value = currentDayOfMonth;
-
-            // Formatage des nombres avec virgule française
-            function fmt(num, decimals) {
+            const formatNumberFR = (num, decimals = 2) => {
                 return num.toLocaleString('fr-FR', {
                     minimumFractionDigits: decimals,
                     maximumFractionDigits: decimals
                 });
-            }
+            };
 
-            // Formatage d'une durée en heures et minutes (ex: 7h 30min)
-            function formatDuration(hoursFloat) {
+            const formatDuration = (hoursFloat) => {
                 if (hoursFloat <= 0) return '0 min';
+                if (hoursFloat >= 48) return '48h+';
                 const totalMinutes = Math.round(hoursFloat * 60);
-                if (totalMinutes < 1) return '< 1 min';
                 const h = Math.floor(totalMinutes / 60);
                 const m = totalMinutes % 60;
                 if (h === 0) return `${m} min`;
                 if (m === 0) return `${h}h`;
-                return `${h}h ${m < 10 ? '0' + m : m}min`;
-            }
+                return `${h}h ${m < 10 ? '0' + m : m}m`;
+            };
 
-            // Remplissage coloré des curseurs
-            function paintTrack(slider, color) {
+            // Calcul des infos du cycle où le 5 = Jour 1 et le 4 = Jour 31 (dernier jour)
+            const getCycleStatsFromDate = (dayOfMonth) => {
+                // Nombre de jours écoulés depuis le 5 (0 si le 5, 30 si le 4)
+                const elapsedDays = dayOfMonth >= 5 ? (dayOfMonth - 5) : (dayOfMonth + 26);
+                const cycleDayNumber = elapsedDays + 1; // 1 à 31
+                const daysRemaining = TOTAL_CYCLE_DAYS - elapsedDays; // 31 le 5, 1 le 4
+                return { cycleDayNumber, daysRemaining };
+            };
+
+            const updateSliderTrackFill = (slider, colorHex) => {
                 const min = parseFloat(slider.min);
                 const max = parseFloat(slider.max);
                 const val = parseFloat(slider.value);
-                const pct = ((val - min) / (max - min)) * 100;
-                const trackColor = htmlEl.classList.contains('dark') ? '#1e293b' : '#e2e8f0';
-                slider.style.background = `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, ${trackColor} ${pct}%, ${trackColor} 100%)`;
+                const percentage = ((val - min) / (max - min)) * 100;
+                const isDark = htmlEl.classList.contains('dark');
+                const trackBg = isDark ? '#1e293b' : '#e2e8f0';
+                slider.style.background = `linear-gradient(to right, ${colorHex} 0%, ${colorHex} ${percentage}%, ${trackBg} ${percentage}%, ${trackBg} 100%)`;
+            };
+
+            // Initialisation calée par défaut sur la date d'aujourd'hui
+            const todayDate = new Date().getDate();
+            dateSlider.value = todayDate;
+
+            const savedState = JSON.parse(localStorage.getItem('datapilot_350_v2') || 'null');
+            if (savedState) {
+                remainingSlider.value = savedState.remaining ?? 350;
+                todayUsedSlider.value = savedState.todayUsed ?? 0;
             }
 
-            // Calcul principal
-            function update() {
-                const startRemaining = parseFloat(remainingSlider.value);
-                const usedToday = parseFloat(usedSlider.value);
-                const selectedDate = parseInt(dateSlider.value, 10);
+            function updateCalculator() {
+                const rawRemaining = parseFloat(remainingSlider.value);
+                const todayUsed = parseFloat(todayUsedSlider.value);
+                const currentDay = parseInt(dateSlider.value, 10);
 
-                // Solde réel restant après déduction de la conso du jour
-                const netRemaining = Math.max(0, startRemaining - usedToday);
+                // Solde net après déduction de la conso du jour
+                const netRemaining = Math.max(0, rawRemaining - todayUsed);
+                const { cycleDayNumber, daysRemaining } = getCycleStatsFromDate(currentDay);
 
-                // Calcul des jours restants dans le cycle (le 5 = J1, le 4 = dernier jour)
-                let daysLeft;
-                let cycleDayNum;
+                // Budget quotidien en Go/j
+                const dailyGB = netRemaining / daysRemaining;
+                const dailyMB = dailyGB * 1024;
+                const diffFromNorm = dailyGB - NORM_DAILY_GB;
 
-                if (selectedDate >= 5) {
-                    // Du 5 jusqu'à la fin du mois inclus + les 4 premiers jours du mois suivant (1, 2, 3, 4)
-                    daysLeft = (daysInCurrentMonth - selectedDate + 1) + 4;
-                    cycleDayNum = selectedDate - 5 + 1;
+                // Mise à jour des affichages des 3 curseurs
+                remainingDisplay.textContent = formatNumberFR(rawRemaining, 1);
+                todayUsedDisplay.textContent = formatNumberFR(todayUsed, 1);
+                dateDisplay.textContent = currentDay === 1 ? '1er' : currentDay;
+                cycleDayBadge.textContent = `Jour ${cycleDayNumber} / 31`;
+                cycleInfoText.textContent = currentDay === 4
+                    ? 'Dernier jour avant remise à zéro demain (le 5)'
+                    : currentDay === 5
+                        ? 'Premier jour du cycle (350 Go au complet)'
+                        : `Il reste ${daysRemaining} jour${daysRemaining > 1 ? 's' : ''} jusqu'au 4 inclus`;
+
+                // Affichage principal (Go/j ou Mo/j sous 1 Go)
+                if (netRemaining === 0) {
+                    dailyAllowanceValue.textContent = '0';
+                    dailyAllowanceUnit.textContent = 'Go / jour';
+                } else if (dailyGB < 1) {
+                    dailyAllowanceValue.textContent = Math.round(dailyMB).toLocaleString('fr-FR');
+                    dailyAllowanceUnit.textContent = 'Mo / jour';
                 } else {
-                    // Du 1er au 4 du mois : fin du cycle (le 3 -> 2 jours : le 3 et le 4 ; le 4 -> 1 jour)
-                    daysLeft = 5 - selectedDate;
-                    // Calcul du numéro de jour dans le cycle précédent
-                    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-                    cycleDayNum = (prevMonthDays - 5 + 1) + selectedDate;
+                    dailyAllowanceValue.textContent = formatNumberFR(dailyGB, 2);
+                    dailyAllowanceUnit.textContent = 'Go / jour';
                 }
 
-                // Budget quotidien (Go/j)
-                const dailyGo = netRemaining / daysLeft;
-                const dailyMo = dailyGo * 1024;
+                // Écart exact par rapport à la norme de 11,3 Go/j
+                const sign = diffFromNorm >= 0 ? '+' : '-';
+                normDiffBadge.textContent = `${sign}${formatNumberFR(Math.abs(diffFromNorm), 2)} Go/j vs norme`;
+                dailySubtext.textContent = `Norme : 11,3 Go/j • ${formatNumberFR(netRemaining, 1)} Go nets`;
 
-                // Mise à jour des affichages de curseurs
-                remainingDisplay.textContent = fmt(startRemaining, 1);
-                todayUsedDisplay.textContent = fmt(usedToday, 1);
-                dateDisplay.textContent = selectedDate === 1 ? '1er' : selectedDate;
-                cycleDayBadge.textContent = `J${cycleDayNum}`;
+                remainingTotalText.textContent = `${formatNumberFR(netRemaining, 1)} Go`;
+                daysLeftSummary.textContent = `${daysRemaining} jour${daysRemaining > 1 ? 's' : ''} restant${daysRemaining > 1 ? 's' : ''}`;
 
-                // Affichage du résultat principal (bascule en Mo/jour si < 1 Go/jour)
-                if (netRemaining <= 0) {
-                    dailyValue.textContent = '0';
-                    dailyUnit.textContent = 'Go / jour';
-                } else if (dailyGo < 1) {
-                    dailyValue.textContent = Math.round(dailyMo).toLocaleString('fr-FR');
-                    dailyUnit.textContent = 'Mo / jour';
+                // Position de la jauge centrée sur 11,3 Go/j (50% = 11.3 Go/j, 100% = 22.6 Go/j)
+                const gaugePercent = Math.min(100, Math.max(0, (dailyGB / (NORM_DAILY_GB * 2)) * 100));
+                remainingBar.style.width = `${gaugePercent}%`;
+
+                // Statut selon les 3 seuils demandés (>= 11.3 vert, 6 à 11.29 orange, < 6 rouge)
+                if (dailyGB >= NORM_DAILY_GB) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 mb-3 transition-colors duration-300';
+                    statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    statusText.textContent = "C'est cool, tu es large";
+                    statusGlow.className = 'absolute -top-24 -right-24 w-56 h-56 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none transition-colors duration-500';
+                    remainingBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300 ease-out';
+                    normDiffBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 tabular-nums';
+                } else if (dailyGB >= 6) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 mb-3 transition-colors duration-300';
+                    statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                    statusText.textContent = 'Attention, tu entames ta réserve';
+                    statusGlow.className = 'absolute -top-24 -right-24 w-56 h-56 rounded-full bg-amber-500/15 blur-3xl pointer-events-none transition-colors duration-500';
+                    remainingBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300 ease-out';
+                    normDiffBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 tabular-nums';
                 } else {
-                    dailyValue.textContent = fmt(dailyGo, 2);
-                    dailyUnit.textContent = 'Go / jour';
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300 mb-3 transition-colors duration-300';
+                    statusDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+                    statusText.textContent = 'Ça craint, il faut lever le pied';
+                    statusGlow.className = 'absolute -top-24 -right-24 w-56 h-56 rounded-full bg-rose-500/15 blur-3xl pointer-events-none transition-colors duration-500';
+                    remainingBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300 ease-out';
+                    normDiffBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 tabular-nums';
                 }
 
-                // Récapitulatif clair
-                const jourWord = daysLeft > 1 ? 'jours' : 'jour';
-                recapText.innerHTML = `Il te reste <strong>${fmt(netRemaining, 1)} Go</strong> pour <strong>${daysLeft} ${jourWord}</strong> (jusqu'au 4 inclus, remise à zéro le 5).`;
+                // Équivalent quotidien estimé :
+                // 1) YouTube 720p (~0.9 Go/h)
+                // 2) Facebook / Reels (~0.7 Go/h)
+                // 3) Twitch & Streaming (~1.8 Go/h)
+                equivYoutube.textContent = formatDuration(dailyGB / 0.9);
+                equivFacebook.textContent = formatDuration(dailyGB / 0.7);
+                equivTwitch.textContent = formatDuration(dailyGB / 1.8);
 
-                // Jauge calée avec le repère 11,3 Go/j au centre (50 % = 11,3 Go/j, 100 % = 22,6 Go/j)
-                const gaugePct = Math.min(100, Math.max(0, (dailyGo / (DAILY_NORM * 2)) * 100));
-                const pctForfait = Math.min(100, Math.max(0, (netRemaining / 350) * 100));
-                netLeftLabel.textContent = `Solde : ${fmt(netRemaining, 1)} Go (${Math.round(pctForfait)} %)`;
-                percentLabel.textContent = `Norme : 11,3 Go/j`;
-                progressBar.style.width = `${gaugePct}%`;
+                // Pistes colorées des curseurs
+                updateSliderTrackFill(remainingSlider, '#3b82f6');
+                updateSliderTrackFill(todayUsedSlider, '#6366f1');
+                updateSliderTrackFill(dateSlider, '#a855f7');
 
-                // Calcul de l'écart par rapport à la norme de 11,3 Go/j
-                const diff = dailyGo - DAILY_NORM;
-                const absDiffFormatted = fmt(Math.abs(diff), 2);
-                const signPrefix = diff >= 0 ? '+' : '-';
-                normDiffBadge.textContent = `${signPrefix}${absDiffFormatted} Go/j vs norme`;
-
-                // Couleur et statut selon la norme de 11,3 Go/j
-                if (dailyGo >= DAILY_NORM) {
-                    statusBadge.className = 'badge comfort';
-                    statusText.textContent = `C'est cool — au-dessus de la norme de 11,3 Go/j (${signPrefix}${absDiffFormatted} Go/j)`;
-                    progressBar.style.backgroundColor = '#10b981';
-                    normDiffBadge.style.background = 'rgba(16, 185, 129, 0.15)';
-                    normDiffBadge.style.color = '#10b981';
-                } else if (dailyGo >= 6) {
-                    statusBadge.className = 'badge warning';
-                    statusText.textContent = `Attention — sous la norme de 11,3 Go/j (-${absDiffFormatted} Go/j)`;
-                    progressBar.style.backgroundColor = '#f59e0b';
-                    normDiffBadge.style.background = 'rgba(245, 158, 11, 0.15)';
-                    normDiffBadge.style.color = '#f59e0b';
-                } else {
-                    statusBadge.className = 'badge danger';
-                    statusText.textContent = netRemaining <= 0
-                        ? 'Forfait épuisé — 0 Go restant'
-                        : `Ça craint — économie de data requise (-${absDiffFormatted} Go/j)`;
-                    progressBar.style.backgroundColor = '#ef4444';
-                    normDiffBadge.style.background = 'rgba(239, 68, 68, 0.15)';
-                    normDiffBadge.style.color = '#ef4444';
-                }
-
-                // Mise à jour de l'équivalent quotidien estimé
-                eqYoutube.textContent = formatDuration(dailyGo / 1.5);
-                eqSocial.textContent = formatDuration(dailyGo / 0.8);
-                eqWeb.textContent = formatDuration(dailyGo / 0.15);
-                eqMusic.textContent = formatDuration(dailyGo / 0.07);
-
-                // Peinture des pistes des 3 curseurs
-                paintTrack(remainingSlider, '#2563eb');
-                paintTrack(usedSlider, '#4f46e5');
-                paintTrack(dateSlider, '#9333ea');
+                localStorage.setItem('datapilot_350_v2', JSON.stringify({
+                    remaining: rawRemaining,
+                    todayUsed: todayUsed
+                }));
             }
 
             // Écouteurs des 3 curseurs
-            remainingSlider.addEventListener('input', update);
-            usedSlider.addEventListener('input', update);
-            dateSlider.addEventListener('input', update);
+            remainingSlider.addEventListener('input', updateCalculator);
+            todayUsedSlider.addEventListener('input', updateCalculator);
+            dateSlider.addEventListener('input', updateCalculator);
 
-            // Boutons rapides Curseur 1 (Go restant)
-            document.getElementById('remMinus').addEventListener('click', () => {
+            // Boutons rapides Curseur 1 (-5 Go, +5 Go, 350 Go)
+            document.getElementById('remMinus5').addEventListener('click', () => {
                 remainingSlider.value = Math.max(0, parseFloat(remainingSlider.value) - 5);
-                update();
+                updateCalculator();
             });
-            document.getElementById('remPlus').addEventListener('click', () => {
+            document.getElementById('remPlus5').addEventListener('click', () => {
                 remainingSlider.value = Math.min(350, parseFloat(remainingSlider.value) + 5);
-                update();
+                updateCalculator();
             });
-            document.getElementById('remMax').addEventListener('click', () => {
+            document.getElementById('remFull350').addEventListener('click', () => {
                 remainingSlider.value = 350;
-                update();
+                updateCalculator();
             });
 
-            // Boutons rapides Curseur 2 (Go consommé du jour)
-            document.getElementById('usedMinus').addEventListener('click', () => {
-                usedSlider.value = Math.max(0, parseFloat(usedSlider.value) - 0.5);
-                update();
+            // Boutons rapides Curseur 2
+            document.getElementById('todayMinus').addEventListener('click', () => {
+                todayUsedSlider.value = Math.max(0, parseFloat(todayUsedSlider.value) - 0.5);
+                updateCalculator();
             });
-            document.getElementById('usedPlus').addEventListener('click', () => {
-                usedSlider.value = Math.min(50, parseFloat(usedSlider.value) + 0.5);
-                update();
+            document.getElementById('todayPlus').addEventListener('click', () => {
+                todayUsedSlider.value = Math.min(50, parseFloat(todayUsedSlider.value) + 0.5);
+                updateCalculator();
             });
-            document.getElementById('usedZero').addEventListener('click', () => {
-                usedSlider.value = 0;
-                update();
-            });
-
-            // Boutons rapides Curseur 3 (Date du mois)
-            document.getElementById('dateTodayBtn').addEventListener('click', () => {
-                dateSlider.value = currentDayOfMonth;
-                update();
-            });
-            document.querySelectorAll('[data-setdate]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    dateSlider.value = btn.getAttribute('data-setdate');
-                    update();
-                });
+            document.getElementById('todayReset').addEventListener('click', () => {
+                todayUsedSlider.value = 0;
+                updateCalculator();
             });
 
-            // Bouton Réinitialiser & Thème
-            document.getElementById('resetBtn').addEventListener('click', () => {
-                remainingSlider.value = 350;
-                usedSlider.value = 0;
-                dateSlider.value = currentDayOfMonth;
-                update();
+            // Boutons rapides Curseur 3
+            document.getElementById('setDay5Btn').addEventListener('click', () => {
+                dateSlider.value = 5;
+                updateCalculator();
+            });
+            document.getElementById('setTodayBtn').addEventListener('click', () => {
+                dateSlider.value = new Date().getDate();
+                updateCalculator();
             });
 
-            document.getElementById('themeBtn').addEventListener('click', () => {
+            // Bascule thème clair / sombre
+            themeToggle.addEventListener('click', () => {
                 htmlEl.classList.toggle('dark');
-                update();
+                updateCalculator();
             });
 
-            // Lancement immédiat
-            update();
-        })();
+            updateCalculator();
+        });
     </script>
 </body>
 </html>
