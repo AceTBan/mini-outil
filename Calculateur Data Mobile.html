@@ -67,6 +67,16 @@
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
 
+        /* Masquer les flèches natives sur les champs numériques si souhaité */
+        input[type="number"].no-spinner::-webkit-inner-spin-button,
+        input[type="number"].no-spinner::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"].no-spinner {
+            -moz-appearance: textfield;
+        }
+
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
@@ -220,18 +230,19 @@
             </div>
         </section>
 
-        <!-- SECTION DES 3 CURSEURS -->
+        <!-- SECTION DES 3 CURSEURS + SAISIE NUMÉRIQUE -->
         <section class="space-y-4">
 
             <!-- CURSEUR 1 : Go restant (0 à 350 Go) -->
             <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
-                <div class="flex justify-between items-center mb-3">
+                <div class="flex justify-between items-center gap-2 mb-3">
                     <label for="remainingSlider" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold">1</span>
                         Go restant sur le forfait
                     </label>
-                    <div class="px-3 py-1 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-base tabular-nums">
-                        <span id="remainingDisplay">350,0</span> Go
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-base tabular-nums">
+                        <input type="number" id="remainingInput" min="0" max="350" step="0.1" value="350" aria-label="Saisir les Go restants" class="no-spinner w-20 bg-transparent text-right font-bold focus:outline-none focus:underline">
+                        <span class="text-sm">Go</span>
                     </div>
                 </div>
 
@@ -250,13 +261,14 @@
 
             <!-- CURSEUR 2 : Go consommé du jour (0 à 50 Go, pas 0.1 Go) -->
             <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
-                <div class="flex justify-between items-center mb-3">
+                <div class="flex justify-between items-center gap-2 mb-3">
                     <label for="todayUsedSlider" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold">2</span>
                         Go consommé du jour
                     </label>
-                    <div class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold text-base tabular-nums">
-                        <span id="todayUsedDisplay">0,0</span> Go
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold text-base tabular-nums">
+                        <input type="number" id="todayUsedInput" min="0" max="50" step="0.1" value="0" aria-label="Saisir les Go consommés du jour" class="no-spinner w-16 bg-transparent text-right font-bold focus:outline-none focus:underline">
+                        <span class="text-sm">Go</span>
                     </div>
                 </div>
 
@@ -274,17 +286,18 @@
 
             <!-- CURSEUR 3 : Date du mois (1 au 31, avec le 5 = Jour 1 et le 4 = dernier jour) -->
             <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
-                <div class="flex justify-between items-center mb-3">
+                <div class="flex justify-between items-center gap-2 mb-3">
                     <label for="dateSlider" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xs font-bold">3</span>
                         Date du mois
                     </label>
                     <div class="flex items-center gap-2">
                         <span id="cycleDayBadge" class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 tabular-nums">
-                            Jour 1
+                            Jour 1 / 31
                         </span>
-                        <div class="px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold text-base tabular-nums">
-                            Le <span id="dateDisplay">5</span>
+                        <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold text-base tabular-nums">
+                            <span class="text-sm">Le</span>
+                            <input type="number" id="dateInput" min="1" max="31" step="1" value="5" aria-label="Saisir le jour du mois" class="no-spinner w-10 bg-transparent text-center font-bold focus:outline-none focus:underline">
                         </div>
                     </div>
                 </div>
@@ -299,7 +312,6 @@
                     </div>
                 </div>
             </div>
-
         </section>
     </main>
 
@@ -316,19 +328,31 @@
             const htmlEl = document.documentElement;
             const themeToggle = document.getElementById('themeToggle');
 
-            // Sliders
+            // Sliders & inputs numériques
             const remainingSlider = document.getElementById('remainingSlider');
-            const todayUsedSlider = document.getElementById('todayUsedSlider');
-            const dateSlider = document.getElementById('dateSlider');
+            const remainingInput = document.getElementById('remainingInput');
 
-            // Affichages des sliders
-            const remainingDisplay = document.getElementById('remainingDisplay');
-            const todayUsedDisplay = document.getElementById('todayUsedDisplay');
-            const dateDisplay = document.getElementById('dateDisplay');
+            const todayUsedSlider = document.getElementById('todayUsedSlider');
+            const todayUsedInput = document.getElementById('todayUsedInput');
+
+            const dateSlider = document.getElementById('dateSlider');
+            const dateInput = document.getElementById('dateInput');
+
+            // Boutons rapides
+            const remMinus5 = document.getElementById('remMinus5');
+            const remPlus5 = document.getElementById('remPlus5');
+            const remFull350 = document.getElementById('remFull350');
+
+            const todayMinus = document.getElementById('todayMinus');
+            const todayPlus = document.getElementById('todayPlus');
+            const todayReset = document.getElementById('todayReset');
+
+            const setDay5Btn = document.getElementById('setDay5Btn');
+            const setTodayBtn = document.getElementById('setTodayBtn');
+
+            // Affichages cycle & résultats
             const cycleDayBadge = document.getElementById('cycleDayBadge');
             const cycleInfoText = document.getElementById('cycleInfoText');
-
-            // Affichages résultats
             const dailyAllowanceValue = document.getElementById('dailyAllowanceValue');
             const dailyAllowanceUnit = document.getElementById('dailyAllowanceUnit');
             const normDiffBadge = document.getElementById('normDiffBadge');
@@ -366,12 +390,10 @@
                 return `${h}h ${m < 10 ? '0' + m : m}m`;
             };
 
-            // Calcul des infos du cycle où le 5 = Jour 1 et le 4 = Jour 31 (dernier jour)
             const getCycleStatsFromDate = (dayOfMonth) => {
-                // Nombre de jours écoulés depuis le 5 (0 si le 5, 30 si le 4)
                 const elapsedDays = dayOfMonth >= 5 ? (dayOfMonth - 5) : (dayOfMonth + 26);
-                const cycleDayNumber = elapsedDays + 1; // 1 à 31
-                const daysRemaining = TOTAL_CYCLE_DAYS - elapsedDays; // 31 le 5, 1 le 4
+                const cycleDayNumber = elapsedDays + 1;
+                const daysRemaining = TOTAL_CYCLE_DAYS - elapsedDays;
                 return { cycleDayNumber, daysRemaining };
             };
 
@@ -388,11 +410,23 @@
             // Initialisation calée par défaut sur la date d'aujourd'hui
             const todayDate = new Date().getDate();
             dateSlider.value = todayDate;
+            dateInput.value = todayDate;
 
             const savedState = JSON.parse(localStorage.getItem('datapilot_350_v2') || 'null');
             if (savedState) {
-                remainingSlider.value = savedState.remaining ?? 350;
-                todayUsedSlider.value = savedState.todayUsed ?? 0;
+                const remVal = savedState.remaining ?? 350;
+                const usedVal = savedState.todayUsed ?? 0;
+                remainingSlider.value = remVal;
+                remainingInput.value = remVal;
+                todayUsedSlider.value = usedVal;
+                todayUsedInput.value = usedVal;
+            }
+
+            function saveState() {
+                localStorage.setItem('datapilot_350_v2', JSON.stringify({
+                    remaining: parseFloat(remainingSlider.value),
+                    todayUsed: parseFloat(todayUsedSlider.value)
+                }));
             }
 
             function updateCalculator() {
@@ -400,19 +434,24 @@
                 const todayUsed = parseFloat(todayUsedSlider.value);
                 const currentDay = parseInt(dateSlider.value, 10);
 
-                // Solde net après déduction de la conso du jour
+                // Synchroniser l'affichage des inputs numériques si le curseur ou un bouton a changé
+                if (document.activeElement !== remainingInput) {
+                    remainingInput.value = rawRemaining;
+                }
+                if (document.activeElement !== todayUsedInput) {
+                    todayUsedInput.value = todayUsed;
+                }
+                if (document.activeElement !== dateInput) {
+                    dateInput.value = currentDay;
+                }
+
                 const netRemaining = Math.max(0, rawRemaining - todayUsed);
                 const { cycleDayNumber, daysRemaining } = getCycleStatsFromDate(currentDay);
 
-                // Budget quotidien en Go/j
                 const dailyGB = netRemaining / daysRemaining;
                 const dailyMB = dailyGB * 1024;
                 const diffFromNorm = dailyGB - NORM_DAILY_GB;
 
-                // Mise à jour des affichages des 3 curseurs
-                remainingDisplay.textContent = formatNumberFR(rawRemaining, 1);
-                todayUsedDisplay.textContent = formatNumberFR(todayUsed, 1);
-                dateDisplay.textContent = currentDay === 1 ? '1er' : currentDay;
                 cycleDayBadge.textContent = `Jour ${cycleDayNumber} / 31`;
                 cycleInfoText.textContent = currentDay === 4
                     ? 'Dernier jour avant remise à zéro demain (le 5)'
@@ -420,7 +459,6 @@
                         ? 'Premier jour du cycle (350 Go au complet)'
                         : `Il reste ${daysRemaining} jour${daysRemaining > 1 ? 's' : ''} jusqu'au 4 inclus`;
 
-                // Affichage principal (Go/j ou Mo/j sous 1 Go)
                 if (netRemaining === 0) {
                     dailyAllowanceValue.textContent = '0';
                     dailyAllowanceUnit.textContent = 'Go / jour';
@@ -432,7 +470,6 @@
                     dailyAllowanceUnit.textContent = 'Go / jour';
                 }
 
-                // Écart exact par rapport à la norme de 11,3 Go/j
                 const sign = diffFromNorm >= 0 ? '+' : '-';
                 normDiffBadge.textContent = `${sign}${formatNumberFR(Math.abs(diffFromNorm), 2)} Go/j vs norme`;
                 dailySubtext.textContent = `Norme : 11,3 Go/j • ${formatNumberFR(netRemaining, 1)} Go nets`;
@@ -440,11 +477,9 @@
                 remainingTotalText.textContent = `${formatNumberFR(netRemaining, 1)} Go`;
                 daysLeftSummary.textContent = `${daysRemaining} jour${daysRemaining > 1 ? 's' : ''} restant${daysRemaining > 1 ? 's' : ''}`;
 
-                // Position de la jauge centrée sur 11,3 Go/j (50% = 11.3 Go/j, 100% = 22.6 Go/j)
                 const gaugePercent = Math.min(100, Math.max(0, (dailyGB / (NORM_DAILY_GB * 2)) * 100));
                 remainingBar.style.width = `${gaugePercent}%`;
 
-                // Statut selon les 3 seuils demandés (>= 11.3 vert, 6 à 11.29 orange, < 6 rouge)
                 if (dailyGB >= NORM_DAILY_GB) {
                     statusBadge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 mb-3 transition-colors duration-300';
                     statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -468,69 +503,92 @@
                     normDiffBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 tabular-nums';
                 }
 
-                // Équivalent quotidien estimé :
-                // 1) YouTube 720p (~0.9 Go/h)
-                // 2) Facebook / Reels (~0.7 Go/h)
-                // 3) Twitch & Streaming (~1.8 Go/h)
                 equivYoutube.textContent = formatDuration(dailyGB / 0.9);
                 equivFacebook.textContent = formatDuration(dailyGB / 0.7);
                 equivTwitch.textContent = formatDuration(dailyGB / 1.8);
 
-                // Pistes colorées des curseurs
                 updateSliderTrackFill(remainingSlider, '#3b82f6');
                 updateSliderTrackFill(todayUsedSlider, '#6366f1');
                 updateSliderTrackFill(dateSlider, '#a855f7');
 
-                localStorage.setItem('datapilot_350_v2', JSON.stringify({
-                    remaining: rawRemaining,
-                    todayUsed: todayUsed
-                }));
+                saveState();
             }
 
-            // Écouteurs des 3 curseurs
-            remainingSlider.addEventListener('input', updateCalculator);
-            todayUsedSlider.addEventListener('input', updateCalculator);
-            dateSlider.addEventListener('input', updateCalculator);
+            // Liaison curseur <-> champ numérique
+            function bindPair(slider, input, isInteger = false) {
+                slider.addEventListener('input', () => {
+                    input.value = slider.value;
+                    updateCalculator();
+                });
 
-            // Boutons rapides Curseur 1 (-5 Go, +5 Go, 350 Go)
-            document.getElementById('remMinus5').addEventListener('click', () => {
+                input.addEventListener('input', () => {
+                    if (input.value === '') return;
+                    const min = parseFloat(slider.min);
+                    const max = parseFloat(slider.max);
+                    let val = isInteger ? parseInt(input.value, 10) : parseFloat(input.value);
+                    if (isNaN(val)) return;
+                    if (val < min) val = min;
+                    if (val > max) val = max;
+                    slider.value = val;
+                    updateCalculator();
+                });
+
+                input.addEventListener('blur', () => {
+                    const min = parseFloat(slider.min);
+                    const max = parseFloat(slider.max);
+                    let val = isInteger ? parseInt(input.value, 10) : parseFloat(input.value);
+                    if (isNaN(val)) val = parseFloat(slider.value);
+                    if (val < min) val = min;
+                    if (val > max) val = max;
+                    slider.value = val;
+                    input.value = val;
+                    updateCalculator();
+                });
+            }
+
+            bindPair(remainingSlider, remainingInput, false);
+            bindPair(todayUsedSlider, todayUsedInput, false);
+            bindPair(dateSlider, dateInput, true);
+
+            // Boutons rapides Go restant
+            remMinus5.addEventListener('click', () => {
                 remainingSlider.value = Math.max(0, parseFloat(remainingSlider.value) - 5);
                 updateCalculator();
             });
-            document.getElementById('remPlus5').addEventListener('click', () => {
+            remPlus5.addEventListener('click', () => {
                 remainingSlider.value = Math.min(350, parseFloat(remainingSlider.value) + 5);
                 updateCalculator();
             });
-            document.getElementById('remFull350').addEventListener('click', () => {
+            remFull350.addEventListener('click', () => {
                 remainingSlider.value = 350;
                 updateCalculator();
             });
 
-            // Boutons rapides Curseur 2
-            document.getElementById('todayMinus').addEventListener('click', () => {
-                todayUsedSlider.value = Math.max(0, parseFloat(todayUsedSlider.value) - 0.5);
+            // Boutons rapides Go consommé du jour
+            todayMinus.addEventListener('click', () => {
+                todayUsedSlider.value = Math.max(0, +(parseFloat(todayUsedSlider.value) - 0.5).toFixed(1));
                 updateCalculator();
             });
-            document.getElementById('todayPlus').addEventListener('click', () => {
-                todayUsedSlider.value = Math.min(50, parseFloat(todayUsedSlider.value) + 0.5);
+            todayPlus.addEventListener('click', () => {
+                todayUsedSlider.value = Math.min(50, +(parseFloat(todayUsedSlider.value) + 0.5).toFixed(1));
                 updateCalculator();
             });
-            document.getElementById('todayReset').addEventListener('click', () => {
+            todayReset.addEventListener('click', () => {
                 todayUsedSlider.value = 0;
                 updateCalculator();
             });
 
-            // Boutons rapides Curseur 3
-            document.getElementById('setDay5Btn').addEventListener('click', () => {
+            // Boutons rapides Date
+            setDay5Btn.addEventListener('click', () => {
                 dateSlider.value = 5;
                 updateCalculator();
             });
-            document.getElementById('setTodayBtn').addEventListener('click', () => {
+            setTodayBtn.addEventListener('click', () => {
                 dateSlider.value = new Date().getDate();
                 updateCalculator();
             });
 
-            // Bascule thème clair / sombre
+            // Thème clair / sombre
             themeToggle.addEventListener('click', () => {
                 htmlEl.classList.toggle('dark');
                 updateCalculator();
